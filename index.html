@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>06yyusuff Bot</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --red: #e23636;
+  --dark-red: #9b1c1c;
+  --gold: #f0b429;
+  --dark: #0d0d0d;
+  --darker: #070707;
+  --card: #111111;
+  --border: rgba(226,54,54,0.25);
+  --text: #f0f0f0;
+  --gray: #888;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--darker);
+  color: var(--text);
+  font-family: 'Rajdhani', sans-serif;
+  overflow-x: hidden;
+}
+
+/* SCANLINE OVERLAY */
+body::before {
+  content:'';
+  position:fixed; inset:0;
+  background: repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0,0,0,0.04) 3px, rgba(0,0,0,0.04) 4px);
+  pointer-events:none;
+  z-index:9999;
+}
+
+/* CURSOR GLOW */
+.cursor-glow {
+  position: fixed;
+  width: 300px; height: 300px;
+  background: radial-gradient(circle, rgba(226,54,54,0.06) 0%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9998;
+  transform: translate(-50%, -50%);
+  transition: left 0.1s, top 0.1s;
+}
+
+/* PARTICLES */
+#particles {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+.particle {
+  position: absolute;
+  width: 2px; height: 2px;
+  background: var(--red);
+  border-radius: 50%;
+  opacity: 0;
+  animation: floatUp var(--dur) var(--delay) infinite;
+}
+@keyframes floatUp {
+  0% { opacity: 0; transform: translateY(100vh) scale(0); }
+  10% { opacity: 0.6; }
+  90% { opacity: 0.2; }
+  100% { opacity: 0; transform: translateY(-10vh) scale(1); }
+}
+
+/* NAV */
+nav {
+  position:fixed; top:0; left:0; right:0;
+  z-index:1000;
+  display:flex; justify-content:space-between; align-items:center;
+  padding:16px 60px;
+  background: rgba(7,7,7,0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  transition: background 0.3s;
+}
+.nav-logo {
+  font-family:'Bebas Neue', sans-serif;
+  font-size:28px;
+  color: var(--red);
+  letter-spacing:3px;
+  text-shadow: 0 0 20px rgba(226,54,54,0.5);
+}
+.nav-links { display:flex; gap:36px; align-items:center; }
+.nav-links a {
+  color: var(--gray);
+  text-decoration:none;
+  font-size:15px;
+  font-weight:600;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  transition: color 0.2s, text-shadow 0.2s;
+  position: relative;
+}
+.nav-links a::after {
+  content: '';
+  position: absolute;
+  bottom: -4px; left: 0; right: 0;
+  height: 1px;
+  background: var(--red);
+  transform: scaleX(0);
+  transition: transform 0.2s;
+  transform-origin: left;
+}
+.nav-links a:hover { color: var(--red); text-shadow: 0 0 12px rgba(226,54,54,0.5); }
+.nav-links a:hover::after { transform: scaleX(1); }
+.nav-cta {
+  background: var(--red) !important;
+  color: white !important;
+  padding: 8px 22px !important;
+  letter-spacing:2px !important;
+  transition: all 0.2s !important;
+  clip-path: polygon(6px 0%, 100% 0%, calc(100% - 6px) 100%, 0% 100%);
+}
+.nav-cta::after { display: none !important; }
+.nav-cta:hover { background: var(--dark-red) !important; box-shadow: 0 0 20px rgba(226,54,54,0.5) !important; text-shadow: none !important; }
+
+/* HERO */
+.hero {
+  min-height: 100vh;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  overflow: hidden;
+  padding: 120px 20px 60px;
+}
+.hero-bg {
+  position:absolute; inset:0;
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 40%, rgba(226,54,54,0.12) 0%, transparent 70%),
+    linear-gradient(180deg, #070707 0%, #0d0d0d 50%, #070707 100%);
+}
+.hero-bg::after {
+  content:'';
+  position:absolute; inset:0;
+  background-image:
+    linear-gradient(rgba(226,54,54,0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(226,54,54,0.05) 1px, transparent 1px);
+  background-size: 60px 60px;
+  mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 40%, transparent 100%);
+  animation: gridPulse 8s ease-in-out infinite;
+}
+@keyframes gridPulse {
+  0%,100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.hero-content { position:relative; z-index:2; max-width:900px; }
+
+.hero-badge {
+  display:inline-block;
+  background: rgba(226,54,54,0.15);
+  border: 1px solid var(--border);
+  color: var(--red);
+  font-size:12px;
+  letter-spacing:4px;
+  text-transform:uppercase;
+  padding: 6px 20px;
+  margin-bottom: 30px;
+  animation: fadeDown 0.8s ease both;
+  position: relative;
+  overflow: hidden;
+}
+.hero-badge::before {
+  content: '';
+  position: absolute;
+  top: 0; left: -100%;
+  width: 100%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(226,54,54,0.2), transparent);
+  animation: shimmer 3s infinite;
+}
+@keyframes shimmer { to { left: 200%; } }
+
+.hero-title {
+  font-family:'Bebas Neue', sans-serif;
+  font-size: clamp(72px, 12vw, 160px);
+  line-height: 0.9;
+  letter-spacing: 4px;
+  margin-bottom: 10px;
+  animation: fadeDown 0.8s 0.15s ease both;
+}
+.hero-title .glitch-wrap {
+  display: inline-block;
+  position: relative;
+}
+.hero-title .glitch-wrap::before,
+.hero-title .glitch-wrap::after {
+  content: attr(data-text);
+  position: absolute;
+  top: 0; left: 0;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+}
+.hero-title .glitch-wrap::before {
+  color: #ff0040;
+  animation: glitch1 5s infinite;
+  clip-path: polygon(0 0, 100% 0, 100% 35%, 0 35%);
+}
+.hero-title .glitch-wrap::after {
+  color: #00ffff;
+  animation: glitch2 5s infinite;
+  clip-path: polygon(0 65%, 100% 65%, 100% 100%, 0 100%);
+}
+@keyframes glitch1 {
+  0%,93%,100% { transform: none; opacity: 0; }
+  94% { transform: translateX(-4px); opacity: 0.7; }
+  96% { transform: translateX(4px); opacity: 0.7; }
+  98% { transform: none; opacity: 0; }
+}
+@keyframes glitch2 {
+  0%,93%,100% { transform: none; opacity: 0; }
+  95% { transform: translateX(4px); opacity: 0.6; }
+  97% { transform: translateX(-4px); opacity: 0.6; }
+}
+
+.hero-title span.red {
+  color: var(--red);
+  text-shadow: 0 0 40px rgba(226,54,54,0.6), 0 0 80px rgba(226,54,54,0.2);
+  animation: glowPulse 3s ease-in-out infinite;
+}
+@keyframes glowPulse {
+  0%,100% { text-shadow: 0 0 40px rgba(226,54,54,0.6), 0 0 80px rgba(226,54,54,0.2); }
+  50% { text-shadow: 0 0 60px rgba(226,54,54,0.9), 0 0 120px rgba(226,54,54,0.4); }
+}
+
+.hero-subtitle {
+  font-size:20px;
+  color: var(--gray);
+  letter-spacing:3px;
+  text-transform:uppercase;
+  margin-bottom:50px;
+  animation: fadeDown 0.8s 0.3s ease both;
+}
+.type-cursor {
+  display: inline-block;
+  width: 3px; height: 0.8em;
+  background: var(--red);
+  margin-left: 4px;
+  vertical-align: middle;
+  animation: blink 1s infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+.hero-buttons {
+  display:flex; gap:16px; justify-content:center; flex-wrap:wrap;
+  animation: fadeDown 0.8s 0.45s ease both;
+}
+.btn-primary {
+  display:inline-block;
+  background: var(--red);
+  color: white;
+  text-decoration:none;
+  font-family:'Bebas Neue', sans-serif;
+  font-size:18px;
+  letter-spacing:3px;
+  padding: 14px 44px;
+  transition: all 0.2s;
+  position:relative;
+  overflow:hidden;
+  clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+}
+.btn-primary::before {
+  content: '';
+  position: absolute;
+  top: 0; left: -100%;
+  width: 100%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+  transition: left 0.4s;
+}
+.btn-primary:hover::before { left: 100%; }
+.btn-primary:hover { box-shadow: 0 0 30px rgba(226,54,54,0.6); background: var(--dark-red); transform: translateY(-2px); }
+.btn-secondary {
+  display:inline-block;
+  background: transparent;
+  color: var(--text);
+  text-decoration:none;
+  font-family:'Bebas Neue', sans-serif;
+  font-size:18px;
+  letter-spacing:3px;
+  padding: 13px 44px;
+  border: 1px solid rgba(255,255,255,0.2);
+  transition: all 0.2s;
+  clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+}
+.btn-secondary:hover { border-color: var(--red); color: var(--red); transform: translateY(-2px); box-shadow: 0 0 20px rgba(226,54,54,0.2); }
+
+.hero-stats {
+  display:flex; justify-content:center; gap:60px;
+  margin-top:80px;
+  padding-top:40px;
+  border-top: 1px solid var(--border);
+  animation: fadeDown 0.8s 0.6s ease both;
+}
+.stat-num {
+  font-family:'Bebas Neue', sans-serif;
+  font-size:48px;
+  color: var(--red);
+  line-height:1;
+}
+.stat-label {
+  font-size:12px;
+  letter-spacing:3px;
+  color: var(--gray);
+  text-transform:uppercase;
+  margin-top:4px;
+}
+.online-dot {
+  display:inline-block;
+  width:8px; height:8px;
+  border-radius:50%;
+  background:#23d160;
+  animation: onlinePulse 2s infinite;
+  margin-right:6px;
+  vertical-align:middle;
+}
+@keyframes onlinePulse {
+  0%,100% { opacity:1; box-shadow: 0 0 8px #23d160; }
+  50% { opacity:0.5; box-shadow: 0 0 16px #23d160; }
+}
+
+/* SCROLL HINT */
+.scroll-hint {
+  position: absolute;
+  bottom: 40px; left: 50%;
+  transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  color: var(--gray);
+  font-size: 11px; letter-spacing: 3px;
+  animation: fadeDown 1s 1s ease both;
+  z-index: 2;
+}
+.scroll-line {
+  width: 1px; height: 50px;
+  background: linear-gradient(to bottom, var(--red), transparent);
+  animation: scrollLine 2s ease-in-out infinite;
+}
+@keyframes scrollLine {
+  0% { transform: scaleY(0); transform-origin: top; opacity: 1; }
+  50% { transform: scaleY(1); transform-origin: top; opacity: 1; }
+  51% { transform: scaleY(1); transform-origin: bottom; opacity: 1; }
+  100% { transform: scaleY(0); transform-origin: bottom; opacity: 0; }
+}
+
+/* DIVIDER */
+.divider {
+  height:1px;
+  background: linear-gradient(90deg, transparent, var(--red), transparent);
+  position: relative;
+}
+.divider::after {
+  content: '⬡';
+  position: absolute;
+  left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+  color: var(--red);
+  font-size: 12px;
+  background: var(--darker);
+  padding: 0 12px;
+}
+
+/* SECTIONS */
+section {
+  padding: 100px 60px;
+  max-width:1200px;
+  margin:0 auto;
+}
+.section-label {
+  font-size:12px;
+  letter-spacing:5px;
+  color: var(--red);
+  text-transform:uppercase;
+  margin-bottom:16px;
+}
+.section-title {
+  font-family:'Bebas Neue', sans-serif;
+  font-size:clamp(48px,6vw,80px);
+  letter-spacing:3px;
+  line-height:1;
+  margin-bottom:60px;
+}
+.section-title span { color: var(--red); }
+
+/* FEATURES */
+.features-grid {
+  display:grid;
+  grid-template-columns: repeat(3,1fr);
+  gap:2px;
+}
+.feature-card {
+  background: var(--card);
+  padding:40px 32px;
+  border:1px solid rgba(255,255,255,0.04);
+  transition: all 0.3s;
+  position:relative;
+  overflow:hidden;
+}
+.feature-card::after {
+  content:'';
+  position:absolute; bottom:0; left:0; right:0;
+  height:2px;
+  background: linear-gradient(90deg, transparent, var(--red), transparent);
+  transform: scaleX(0);
+  transition: transform 0.3s;
+}
+.feature-card:hover::after { transform: scaleX(1); }
+.feature-card:hover { background:#141414; transform: translateY(-2px); }
+.feature-num {
+  font-family:'Bebas Neue', sans-serif;
+  font-size:64px;
+  color: rgba(226,54,54,0.12);
+  line-height:1;
+  margin-bottom:16px;
+  transition: color 0.3s;
+}
+.feature-card:hover .feature-num { color: rgba(226,54,54,0.25); }
+.feature-title {
+  font-family:'Bebas Neue', sans-serif;
+  font-size:26px;
+  letter-spacing:2px;
+  margin-bottom:12px;
+}
+.feature-desc { font-size:15px; color: var(--gray); line-height:1.7; }
+
+/* SEARCH BOX */
+.search-wrap {
+  margin-bottom: 36px;
+  position: relative;
+  max-width: 480px;
+}
+.search-input {
+  width: 100%;
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  padding: 14px 48px 14px 20px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  clip-path: polygon(6px 0%, 100% 0%, calc(100% - 6px) 100%, 0% 100%);
+}
+.search-input::placeholder { color: var(--gray); }
+.search-input:focus {
+  border-color: var(--red);
+  box-shadow: 0 0 20px rgba(226,54,54,0.15);
+}
+.search-icon {
+  position: absolute;
+  right: 16px; top: 50%;
+  transform: translateY(-50%);
+  color: var(--gray);
+  font-size: 16px;
+  pointer-events: none;
+}
+.cmd-card.hidden { display: none; }
+.no-results {
+  display: none;
+  grid-column: 1/-1;
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--gray);
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 28px;
+  letter-spacing: 3px;
+}
+.no-results span { color: var(--red); }
+
+/* COMMANDS */
+.commands-grid {
+  display:grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap:2px;
+}
+.cmd-card {
+  background: var(--card);
+  border: 1px solid rgba(255,255,255,0.04);
+  padding: 28px;
+  position:relative;
+  overflow:hidden;
+  transition: all 0.3s;
+}
+.cmd-card::before {
+  content:'';
+  position:absolute; top:0; left:0;
+  width:3px; height:0;
+  background: var(--red);
+  transition: height 0.3s;
+}
+.cmd-card:hover::before { height:100%; }
+.cmd-card:hover { background: #161616; border-color: var(--border); }
+.cmd-icon { font-size:28px; margin-bottom:14px; }
+.cmd-name {
+  font-family:'Bebas Neue', sans-serif;
+  font-size:22px;
+  letter-spacing:2px;
+  color: var(--red);
+  margin-bottom:8px;
+}
+.cmd-desc { font-size:14px; color: var(--gray); line-height:1.6; margin-bottom: 12px; }
+.cmd-list { display:flex; flex-wrap:wrap; gap:6px; }
+.cmd-tag {
+  background: rgba(226,54,54,0.1);
+  border: 1px solid rgba(226,54,54,0.2);
+  color: var(--red);
+  font-size:11px;
+  letter-spacing:1px;
+  padding: 3px 10px;
+  font-weight:600;
+  transition: background 0.2s;
+}
+.cmd-tag:hover { background: rgba(226,54,54,0.25); }
+
+
+
+/* MARQUEE */
+.marquee-wrap {
+  overflow: hidden;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: 16px 0;
+  background: rgba(226,54,54,0.03);
+  position: relative;
+}
+.marquee-track {
+  display: flex;
+  gap: 0;
+  width: max-content;
+  animation: marquee 22s linear infinite;
+}
+.marquee-wrap:hover .marquee-track { animation-play-state: paused; }
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.marquee-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 40px;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 15px;
+  letter-spacing: 4px;
+  color: var(--gray);
+  white-space: nowrap;
+}
+.marquee-item span { color: var(--red); }
+.marquee-dot {
+  width: 4px; height: 4px;
+  background: var(--red);
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* TILT */
+.feature-card { transform-style: preserve-3d; }
+
+/* FEATURE ICON GLOW */
+.feature-title { transition: color 0.3s; }
+.feature-card:hover .feature-title { color: var(--red); }
+
+/* TEAM */
+.team-grid {
+  display: flex;
+  justify-content: center;
+  margin-top: 20px;
+}
+.team-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  padding: 32px 40px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  transition: transform 0.3s, border-color 0.3s;
+  min-width: 240px;
+}
+.team-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--red), transparent);
+  animation: shimmer 3s infinite;
+}
+.team-card:hover {
+  transform: translateY(-6px);
+  border-color: rgba(226,54,54,0.4);
+}
+.team-glow {
+  position: absolute;
+  width: 200px; height: 200px;
+  background: radial-gradient(circle, rgba(226,54,54,0.08) 0%, transparent 70%);
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+.team-card:hover .team-glow { opacity: 2; }
+.team-avatar {
+  width: 60px; height: 60px;
+  background: linear-gradient(135deg, var(--red), var(--dark-red));
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 26px;
+  color: white;
+  box-shadow: 0 0 32px rgba(226,54,54,0.4);
+  margin-bottom: 4px;
+  position: relative;
+  z-index: 1;
+  animation: avatarPulse 3s ease-in-out infinite;
+}
+@keyframes avatarPulse {
+  0%,100% { box-shadow: 0 0 32px rgba(226,54,54,0.4); }
+  50% { box-shadow: 0 0 52px rgba(226,54,54,0.7); }
+}
+.team-name {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 24px;
+  letter-spacing: 3px;
+  color: var(--text);
+  position: relative; z-index: 1;
+}
+.team-role {
+  font-size: 13px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--red);
+  position: relative; z-index: 1;
+}
+.team-divider {
+  width: 40px; height: 1px;
+  background: var(--border);
+  margin: 4px 0;
+}
+.team-tags {
+  display: flex; gap: 8px; flex-wrap: wrap; justify-content: center;
+  position: relative; z-index: 1;
+}
+.team-tag {
+  background: rgba(226,54,54,0.08);
+  border: 1px solid rgba(226,54,54,0.15);
+  color: var(--gray);
+  font-size: 12px;
+  letter-spacing: 1px;
+  padding: 4px 12px;
+  font-weight: 600;
+}
+.team-discord {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  background: rgba(88,101,242,0.1);
+  border: 1px solid rgba(88,101,242,0.25);
+  color: #7983f5;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  padding: 8px 20px;
+  text-decoration: none;
+  transition: background 0.2s, border-color 0.2s, transform 0.2s;
+  position: relative; z-index: 1;
+  clip-path: polygon(6px 0%, 100% 0%, calc(100% - 6px) 100%, 0% 100%);
+}
+.team-discord:hover {
+  background: rgba(88,101,242,0.2);
+  border-color: rgba(88,101,242,0.5);
+  transform: translateY(-2px);
+}
+
+.fb-form { display:flex; flex-direction:column; gap:12px; text-align:left; }
+.fb-input {
+  width:100%;
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: 'Rajdhani', sans-serif;
+  font-size:15px; font-weight:600;
+  padding: 13px 18px;
+  outline:none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  resize: none;
+  clip-path: polygon(4px 0%, 100% 0%, calc(100% - 4px) 100%, 0% 100%);
+}
+.fb-input::placeholder { color: var(--gray); }
+.fb-input:focus { border-color: var(--red); box-shadow: 0 0 16px rgba(226,54,54,0.12); }
+.fb-textarea { min-height:110px; }
+.fb-btn { align-self:flex-end; padding:12px 36px; }
+.fb-success {
+  display:none;
+  color: #23d160;
+  font-size:14px; letter-spacing:1px;
+  padding:10px 0;
+  animation: fadeDown 0.4s ease;
+}
+
+/* ADMIN OVERLAY */
+.admin-overlay {
+  display:none;
+  position:fixed; inset:0;
+  background: rgba(0,0,0,0.85);
+  z-index:10000;
+  align-items:center; justify-content:center;
+}
+.admin-overlay.show { display:flex; }
+.admin-box {
+  background: var(--card);
+  border: 1px solid var(--border);
+  padding:40px;
+  min-width:320px;
+  display:flex; flex-direction:column; gap:12px;
+  clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+}
+.admin-title { font-family:'Bebas Neue',sans-serif; font-size:28px; letter-spacing:3px; color:var(--red); }
+.admin-sub { font-size:13px; color:var(--gray); letter-spacing:1px; margin-top:-4px; }
+.admin-err { color:var(--red); font-size:13px; min-height:18px; letter-spacing:1px; }
+
+/* ADMIN PANEL */
+.admin-panel {
+  position:fixed; inset:0;
+  background: var(--darker);
+  z-index:10000;
+  overflow-y:auto;
+  padding:40px;
+}
+.admin-panel-inner { max-width:800px; margin:0 auto; }
+.msg-card {
+  background: var(--card);
+  border:1px solid var(--border);
+  padding:20px 24px;
+  margin-bottom:8px;
+  position:relative;
+}
+.msg-card-name { font-family:'Bebas Neue',sans-serif; font-size:18px; color:var(--red); letter-spacing:2px; }
+.msg-card-time { font-size:11px; color:var(--gray); letter-spacing:1px; margin-bottom:8px; }
+.msg-card-text { font-size:15px; color:var(--text); line-height:1.6; }
+.msg-card-del {
+  position:absolute; top:16px; right:16px;
+  background:transparent; border:1px solid rgba(255,255,255,0.1);
+  color:var(--gray); font-size:12px; padding:4px 10px;
+  cursor:pointer; transition:border-color 0.2s, color 0.2s;
+  font-family:'Rajdhani',sans-serif;
+}
+.msg-card-del:hover { border-color:var(--red); color:var(--red); }
+.no-msg { text-align:center; color:var(--gray); font-size:16px; padding:60px 0; letter-spacing:2px; }
+
+/* CTA */
+.cta-section {
+  text-align:center;
+  padding:120px 60px;
+  position:relative;
+  overflow:hidden;
+}
+.cta-section::before {
+  content:'';
+  position:absolute; inset:0;
+  background: radial-gradient(ellipse 60% 80% at 50% 50%, rgba(226,54,54,0.08) 0%, transparent 70%);
+  animation: ctaPulse 6s ease-in-out infinite;
+}
+@keyframes ctaPulse {
+  0%,100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(1.1); }
+}
+.cta-title {
+  font-family:'Bebas Neue', sans-serif;
+  font-size:clamp(60px,8vw,120px);
+  letter-spacing:4px;
+  line-height:0.95;
+  margin-bottom:30px;
+  position:relative;
+}
+.cta-title span { color:var(--red); }
+.cta-sub { font-size:18px; color:var(--gray); letter-spacing:2px; margin-bottom:50px; position:relative; }
+
+/* FOOTER */
+footer {
+  background: #070707;
+  border-top:1px solid var(--border);
+  padding:40px 60px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+.footer-logo { font-family:'Bebas Neue', sans-serif; font-size:22px; color:var(--red); letter-spacing:3px; text-shadow: 0 0 12px rgba(226,54,54,0.4); }
+.footer-text { font-size:13px; color:var(--gray); letter-spacing:1px; }
+
+/* KEYFRAMES */
+@keyframes fadeDown {
+  from { opacity:0; transform:translateY(-20px); }
+  to { opacity:1; transform:translateY(0); }
+}
+
+/* REVEAL */
+.reveal { opacity:0; transform:translateY(30px); transition: opacity 0.7s ease, transform 0.7s ease; }
+.reveal.visible { opacity:1; transform:translateY(0); }
+.reveal-left { opacity:0; transform:translateX(-40px); transition: opacity 0.8s ease, transform 0.8s ease; }
+.reveal-left.visible { opacity:1; transform:translateX(0); }
+.reveal-right { opacity:0; transform:translateX(40px); transition: opacity 0.8s ease, transform 0.8s ease; }
+.reveal-right.visible { opacity:1; transform:translateX(0); }
+
+/* RESPONSIVE */
+@media(max-width:768px) {
+  nav { padding:16px 20px; }
+  .nav-links { display:none; }
+  section, .yt-wrapper { padding:60px 20px; }
+  .features-grid { grid-template-columns:1fr; }
+  .hero-stats { gap:30px; }
+  footer { flex-direction:column; gap:16px; text-align:center; }
+  .cta-section { padding:80px 20px; }
+  .yt-section { grid-template-columns: 1fr; gap: 40px; }
+}
+</style>
+</head>
+<body>
+
+<div class="cursor-glow" id="cursorGlow"></div>
+<div id="particles"></div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <div class="nav-logo">06yyusuff Bot</div>
+  <div class="nav-links">
+    <a href="#ozellikler">Özellikler</a>
+    <a href="#komutlar">Komutlar</a>
+    <a href="#sss">SSS</a>
+    <a href="#ekip">Ekip</a>
+    <a href="https://discord.gg/rxyWzCPDae" target="_blank" class="nav-cta">Sunucuya Katıl</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <div class="hero-badge">⚡ 06yyusuff Resmi Discord Botu</div>
+    <h1 class="hero-title">
+      <span class="glitch-wrap" data-text="06yyusuff">06yyusuff</span><br>
+      <span class="red">Bot</span>
+    </h1>
+    <p class="hero-subtitle">Sunucunu bir üst seviyeye taşı<span class="type-cursor"></span></p>
+    <div class="hero-buttons">
+      <a href="https://discord.gg/rxyWzCPDae" target="_blank" class="btn-primary">Sunucuya Katıl</a>
+      <a href="#komutlar" class="btn-secondary">Komutları Gör</a>
+    </div>
+    <div class="hero-stats">
+      <div>
+        <div class="stat-num">7/24</div>
+        <div class="stat-label"><span class="online-dot"></span>Online</div>
+      </div>
+      <div>
+        <div class="stat-num" data-target="20" data-suffix="+">0+</div>
+        <div class="stat-label">Komut</div>
+      </div>
+      <div>
+        <div class="stat-num" data-target="500" data-suffix="+">0+</div>
+        <div class="stat-label">Sunucu Üyesi</div>
+      </div>
+      <div>
+        <div class="stat-num" data-target="6" data-suffix="">0</div>
+        <div class="stat-label">Özellik</div>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-hint">
+    <div class="scroll-line"></div>
+    SCROLL
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- FEATURES -->
+<section id="ozellikler">
+  <div class="reveal">
+    <div class="section-label">Ne Sunuyor</div>
+    <h2 class="section-title">Güçlü <span>Özellikler</span></h2>
+  </div>
+  <div class="features-grid reveal">
+    <div class="feature-card">
+      <div class="feature-num">01</div>
+      <div class="feature-title">🛡️ Moderasyon</div>
+      <div class="feature-desc">Ban, kick, mute, mesaj silme gibi güçlü moderasyon araçlarıyla sunucunu kontrol altında tut.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-num">02</div>
+      <div class="feature-title">🛒 Spawner Market</div>
+      <div class="feature-desc">Alış/satış fiyatlarını tek komutla güncelle. Üyeler dropdown ile özel kanal açarak işlem yapsın.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-num">03</div>
+      <div class="feature-title">🤝 Aracı Sistemi</div>
+      <div class="feature-desc">Güvenli ticaret için aracı sistemi. %5 komisyonla her işlem güvence altında.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-num">04</div>
+      <div class="feature-title">🎉 Haftalık Çekiliş</div>
+      <div class="feature-desc">Her Pazartesi 18:00'de otomatik çekiliş. Buton ile katılım, kazanan anında duyuruluyor.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-num">05</div>
+      <div class="feature-title">🎫 Ticket Sistemi</div>
+      <div class="feature-desc">Üyeler destek talebi açabilir. Özel kanalda yetkililerle doğrudan iletişim kurabilir.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-num">06</div>
+      <div class="feature-title">📐 Schematic Arşivi</div>
+      <div class="feature-desc">Minecraft schematic dosyalarını yönet ve paylaş. Üyeler dropdown'dan seçip indirebilir.</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <div class="marquee-item"><span>⚡</span> 06YYUSUFF BOT <div class="marquee-dot"></div></div>
+    <div class="marquee-item">🛡️ MODERASYON <div class="marquee-dot"></div></div>
+    <div class="marquee-item">🛒 SPAWNER MARKET <div class="marquee-dot"></div></div>
+    <div class="marquee-item">🎉 HAFTALIK ÇEKİLİŞ <div class="marquee-dot"></div></div>
+    <div class="marquee-item">🎫 TİCKET SİSTEMİ <div class="marquee-dot"></div></div>
+    <div class="marquee-item">🤝 ARACI SİSTEMİ <div class="marquee-dot"></div></div>
+    <div class="marquee-item">📐 SCHEMATİC ARŞİVİ <div class="marquee-dot"></div></div>
+    <div class="marquee-item"><span>7/24</span> ONLİNE <div class="marquee-dot"></div></div>
+    <div class="marquee-item"><span>⚡</span> 06YYUSUFF BOT <div class="marquee-dot"></div></div>
+    <div class="marquee-item">🛡️ MODERASYON <div class="marquee-dot"></div></div>
+    <div class="marquee-item">🛒 SPAWNER MARKET <div class="marquee-dot"></div></div>
+    <div class="marquee-item">🎉 HAFTALIK ÇEKİLİŞ <div class="marquee-dot"></div></div>
+    <div class="marquee-item">🎫 TİCKET SİSTEMİ <div class="marquee-dot"></div></div>
+    <div class="marquee-item">🤝 ARACI SİSTEMİ <div class="marquee-dot"></div></div>
+    <div class="marquee-item">📐 SCHEMATİC ARŞİVİ <div class="marquee-dot"></div></div>
+    <div class="marquee-item"><span>7/24</span> ONLİNE <div class="marquee-dot"></div></div>
+  </div>
+</div>
+
+<!-- COMMANDS -->
+<section id="komutlar">
+  <div class="reveal">
+    <div class="section-label">Tüm Komutlar</div>
+    <h2 class="section-title">Prefix: <span>!</span></h2>
+  </div>
+  <div class="search-wrap reveal">
+    <input class="search-input" id="cmdSearch" type="text" placeholder="Komut ara... (örn: ban, müzik)" autocomplete="off" />
+    <span class="search-icon">🔍</span>
+  </div>
+  <div class="commands-grid" id="cmdGrid">
+    <div class="no-results" id="noResults">Sonuç bulunamadı — <span>"<span id="noResultsTerm"></span>"</span></div>
+    <div class="cmd-card">
+      <div class="cmd-icon">🛡️</div>
+      <div class="cmd-name">Moderasyon</div>
+      <div class="cmd-desc">Sunucuyu yönet ve düzeni koru.</div>
+      <div class="cmd-list">
+        <span class="cmd-tag">!kick</span><span class="cmd-tag">!ban</span><span class="cmd-tag">!unban</span>
+        <span class="cmd-tag">!mute</span><span class="cmd-tag">!unmute</span><span class="cmd-tag">!clear</span>
+      </div>
+    </div>
+    <div class="cmd-card">
+      <div class="cmd-icon">🛒</div>
+      <div class="cmd-name">Spawner Market</div>
+      <div class="cmd-desc">Pazar paneli kur ve fiyatları güncelle.</div>
+      <div class="cmd-list">
+        <span class="cmd-tag">!pazarkur</span><span class="cmd-tag">!fiyatayarla</span>
+      </div>
+    </div>
+    <div class="cmd-card">
+      <div class="cmd-icon">🎉</div>
+      <div class="cmd-name">Çekiliş</div>
+      <div class="cmd-desc">Her Pazartesi otomatik çekiliş sistemi.</div>
+      <div class="cmd-list">
+        <span class="cmd-tag">!cekiliskur</span><span class="cmd-tag">!katil</span><span class="cmd-tag">!odul</span>
+      </div>
+    </div>
+    <div class="cmd-card">
+      <div class="cmd-icon">🎫</div>
+      <div class="cmd-name">Ticket</div>
+      <div class="cmd-desc">Destek talebi sistemi.</div>
+      <div class="cmd-list">
+        <span class="cmd-tag">!ticketkur</span><span class="cmd-tag">!kapat</span>
+      </div>
+    </div>
+    <div class="cmd-card">
+      <div class="cmd-icon">🤝</div>
+      <div class="cmd-name">Aracı</div>
+      <div class="cmd-desc">Güvenli ticaret için aracı sistemi.</div>
+      <div class="cmd-list">
+        <span class="cmd-tag">!aracikur</span>
+      </div>
+    </div>
+    <div class="cmd-card">
+      <div class="cmd-icon">✅</div>
+      <div class="cmd-name">Güven Rolü</div>
+      <div class="cmd-desc">Güvenilir tüccarlara özel rol ver.</div>
+      <div class="cmd-list">
+        <span class="cmd-tag">!guven @kullanici</span>
+      </div>
+    </div>
+    <div class="cmd-card">
+      <div class="cmd-icon">📺</div>
+      <div class="cmd-name">YouTube</div>
+      <div class="cmd-desc">Yeni video ve yayın duyuruları yap.</div>
+      <div class="cmd-list">
+        <span class="cmd-tag">!yayinkur</span><span class="cmd-tag">!yayin</span>
+      </div>
+    </div>
+    <div class="cmd-card">
+      <div class="cmd-icon">📐</div>
+      <div class="cmd-name">Schematic</div>
+      <div class="cmd-desc">Minecraft litematic dosyası paylaş.</div>
+      <div class="cmd-list">
+        <span class="cmd-tag">!schemakur</span>
+      </div>
+    </div>
+    <div class="cmd-card">
+      <div class="cmd-icon">🎲</div>
+      <div class="cmd-name">Eğlence</div>
+      <div class="cmd-desc">Eğlenceli komutlarla sunucuyu hareketlendir.</div>
+      <div class="cmd-list">
+        <span class="cmd-tag">!zar</span><span class="cmd-tag">!yazıtura</span>
+        <span class="cmd-tag">!8top</span><span class="cmd-tag">!avatar</span>
+      </div>
+    </div>
+    <div class="cmd-card">
+      <div class="cmd-icon">📊</div>
+      <div class="cmd-name">Bilgi</div>
+      <div class="cmd-desc">Bot ve sunucu hakkında bilgi al.</div>
+      <div class="cmd-list">
+        <span class="cmd-tag">!ping</span><span class="cmd-tag">!uptime</span>
+        <span class="cmd-tag">!sunucu</span><span class="cmd-tag">!kullanici</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+
+
+
+<div class="divider"></div>
+
+<!-- SSS -->
+<section id="sss" style="max-width:800px;margin:0 auto;padding:100px 60px;">
+  <div class="reveal">
+    <div class="section-label">Sık Sorulan Sorular</div>
+    <h2 class="section-title">Aklında <span>Soru Mu Var?</span></h2>
+  </div>
+  <div class="faq-list reveal">
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">Bot ücretsiz mi? <span class="faq-arrow">+</span></div>
+      <div class="faq-a">Evet! Bot tamamen ücretsizdir. Sunucuya katılman yeterli, ek ücret yoktur.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">Bot nasıl çalışır? <span class="faq-arrow">+</span></div>
+      <div class="faq-a">Sunucuya katıldıktan sonra ! prefix'i ile komutları kullanabilirsin. Örneğin <strong>!yardim</strong> yazarak tüm komutları görebilirsin.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">Spawner market nasıl kullanılır? <span class="faq-arrow">+</span></div>
+      <div class="faq-a">!pazarkur komutuyla market paneli kurulur. Alıcılar ve satıcılar dropdown menüsünden özel kanal açarak işlem yapabilir.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">Aracı sistemi güvenli mi? <span class="faq-arrow">+</span></div>
+      <div class="faq-a">Evet! Tüm işlemler yetkili aracılar gözetiminde yapılır. %5 komisyon karşılığında her iki taraf da güvence altındadır.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">Çekilişe nasıl katılırım? <span class="faq-arrow">+</span></div>
+      <div class="faq-a">Her Pazartesi 18:00'de açılan çekiliş duyurusundaki butona tıklaman yeterli. Kazanan otomatik olarak seçilir ve duyurulur.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">Sorunum olursa ne yapmalıyım? <span class="faq-arrow">+</span></div>
+      <div class="faq-a">!ticketkur komutuyla destek talebi açabilirsin. Yetkililer en kısa sürede sana dönecektir.</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- TEAM -->
+<section id="ekip" style="max-width:1200px; margin:0 auto; padding:100px 60px; text-align:center;">
+  <div class="reveal">
+    <div class="section-label">Arkasındakiler</div>
+    <h2 class="section-title">Botu Kim <span>Yaptı?</span></h2>
+  </div>
+  <div class="team-grid reveal">
+    <div class="team-card">
+      <div class="team-avatar">G</div>
+      <div class="team-glow"></div>
+      <div class="team-name">Gürkan</div>
+      <div class="team-role">Geliştirici</div>
+      <div class="team-divider"></div>
+      <div class="team-tags">
+        <span class="team-tag">🤖 Bot</span>
+        <span class="team-tag">🌐 Site</span>
+        <span class="team-tag">⚙️ Sistem</span>
+      </div>
+      <a href="https://discord.com/users/gurkan0117" target="_blank" class="team-discord">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057.1 18.08.111 18.1.127 18.113a19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/></svg>
+        gurkan0117
+      </a>
+    </div>
+  </div>
+</section>
+<div class="cta-section">
+  <h2 class="cta-title reveal">Hemen<br><span>Katıl!</span></h2>
+  <p class="cta-sub reveal">06yyusuff sunucusuna katıl, botu keşfet.</p>
+  <a href="https://discord.gg/rxyWzCPDae" target="_blank" class="btn-primary reveal">Discord Sunucusuna Katıl →</a>
+</div>
+
+
+<footer>
+  <div class="footer-logo">06yyusuff Bot</div>
+  <div class="footer-text">06yyusuff • 7/24 Online</div>
+  <div class="footer-text" style="display:flex;gap:20px;align-items:center;">
+    <a href="https://discord.gg/rxyWzCPDae" target="_blank" style="color:var(--red);text-decoration:none;letter-spacing:1px;font-weight:700;">Discord</a>
+    <a href="https://youtube.com/@06yyusuff" target="_blank" style="color:var(--red);text-decoration:none;letter-spacing:1px;font-weight:700;">YouTube</a>
+  </div>
+</footer>
+
+<script>
+// CURSOR GLOW
+const glow = document.getElementById('cursorGlow');
+document.addEventListener('mousemove', e => {
+  glow.style.left = e.clientX + 'px';
+  glow.style.top = e.clientY + 'px';
+});
+
+// PARTICLES
+const container = document.getElementById('particles');
+for (let i = 0; i < 25; i++) {
+  const p = document.createElement('div');
+  p.className = 'particle';
+  p.style.left = Math.random() * 100 + 'vw';
+  p.style.setProperty('--dur', (8 + Math.random() * 14) + 's');
+  p.style.setProperty('--delay', '-' + (Math.random() * 12) + 's');
+  container.appendChild(p);
+}
+
+// SCROLL REVEAL
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal, .reveal-left, .reveal-right').forEach(el => observer.observe(el));
+
+// NAV SCROLL
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').style.background =
+    window.scrollY > 50 ? 'rgba(7,7,7,0.99)' : 'rgba(7,7,7,0.92)';
+});
+
+// COUNTER ANIMATION
+function animateCounter(el) {
+  const target = parseInt(el.dataset.target);
+  const suffix = el.dataset.suffix || '';
+  const duration = 1800;
+  const start = performance.now();
+  const easeOut = t => 1 - Math.pow(1 - t, 3);
+
+  function tick(now) {
+    const elapsed = now - start;
+    const progress = Math.min(elapsed / duration, 1);
+    const value = Math.floor(easeOut(progress) * target);
+    el.textContent = value + suffix;
+    if (progress < 1) requestAnimationFrame(tick);
+    else el.textContent = target + suffix;
+  }
+  requestAnimationFrame(tick);
+}
+
+const counterObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting && e.target.dataset.target) {
+      animateCounter(e.target);
+      counterObserver.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.5 });
+document.querySelectorAll('.stat-num[data-target]').forEach(el => counterObserver.observe(el));
+
+// COMMAND SEARCH
+const searchInput = document.getElementById('cmdSearch');
+const cmdCards = document.querySelectorAll('.cmd-card');
+const noResults = document.getElementById('noResults');
+const noResultsTerm = document.getElementById('noResultsTerm');
+
+searchInput.addEventListener('input', () => {
+  const q = searchInput.value.toLowerCase().trim();
+  let visible = 0;
+
+  cmdCards.forEach(card => {
+    const text = card.textContent.toLowerCase();
+    if (!q || text.includes(q)) {
+      card.classList.remove('hidden');
+      visible++;
+    } else {
+      card.classList.add('hidden');
+    }
+  });
+
+  if (visible === 0 && q) {
+    noResults.style.display = 'block';
+    noResultsTerm.textContent = searchInput.value;
+  } else {
+    noResults.style.display = 'none';
+  }
+});
+// FAQ TOGGLE
+function toggleFaq(el) {
+  const item = el.parentElement;
+  const isOpen = item.classList.contains('open');
+  document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+  if (!isOpen) item.classList.add('open');
+}
+
+// TILT EFFECT on feature cards
+document.querySelectorAll('.feature-card').forEach(card => {
+  card.addEventListener('mousemove', e => {
+    const rect = card.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - 0.5;
+    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    card.style.transform = `perspective(600px) rotateY(${x * 10}deg) rotateX(${-y * 10}deg) translateY(-2px)`;
+  });
+  card.addEventListener('mouseleave', () => {
+    card.style.transform = '';
+    card.style.transition = 'transform 0.4s ease';
+    setTimeout(() => card.style.transition = '', 400);
+  });
+});
+
+</script>
+</body>
+</html>
